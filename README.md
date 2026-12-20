@@ -1,95 +1,61 @@
-Robot Nettoyeur Autonome 3D — Simulation et Évaluation (Unity 6)
+Robot Nettoyeur Autonome 3D — Projet 12 (Unity 6)
 
-Simulation 3D d'un robot aspirateur autonome évoluant dans un appartement multi-pièces meublé (34,22 m² nettoyables) comportant un escalier descendant (zone de vide). Ce projet met en œuvre une architecture logicielle modulaire : perception par capteurs locaux, sécurité anti-chute et anti-collision, cinq stratégies de navigation, gestion énergétique avec retour automatique à la station de recharge, ainsi qu'un protocole expérimental automatisé avec export CSV.
-
-Table des matières
-
-1. Fonctionnalités principales
-2. Architecture du projet
-3. Prérequis et installation
-4. Guide d'utilisation et commandes
-5. Protocole expérimental et résultats (CSV)
-6. Auteurs
-
-Fonctionnalités principales
-
-• Perception et sécurité :
-	• 3 capteurs laser frontaux (avant, gauche -32°, droite +32°) et 1 bumper physique pour la détection et l'évitement d'obstacles.
-	• 2 capteurs de vide verticaux à l'avant empêchant toute chute dans l'escalier.
-	• Systèmes intégrés Anti-Stuck (manœuvre de dégagement automatique en cas de blocage) et Anti-Stagnation (relance d'exploration vers de nouvelles zones).
-• Stratégies de nettoyage (ICleaningStrategy) :
-	• RandomBounce : Déplacement aléatoire avec rebonds angulaires après collision.
-	• Spiral : Exploration en spirale croissante à partir d'une zone dégagée.
-	• WallFollow : Suivi de contour des murs et meubles à distance constante.
-	• Rows : Balayage méthodique en lignes parallèles (aller-retour).
-	• SmartCleaning (extension) : Planification globale par recherche de chemin A* sur la grille de couverture.
-• Gestion d'énergie et station de recharge :
-	• Consommation proportionnelle à la distance parcourue (%/m), calculée dans FixedUpdate afin d'être indépendante de la cadence d'affichage.
-	• Déclenchement automatique du retour vers ChargingStation sous le seuil critique de 15 % via mémorisation de chemin (breadcrumbs) et évitement d'obstacles.
-	• Recharge progressive à l'arrêt jusqu'à 100 %, suivie d'une reprise automatique du nettoyage sans perte de la couverture acquise.
-• Interface et visualisation :
-	• Grille de couverture dynamique en temps réel (3 422 cellules de 0,10 m x 0,10 m).
-	• Caméra multi-vues (Vue Plafond / Vue Drone en plongée avec évitement de murs), faisceaux lasers visibles en temps réel, traînée de trajectoire (TrailRenderer), témoin lumineux d'état sur la station et notifications sonores.
-
-Architecture du projet
-
-Chaque script possède une responsabilité unique et découplée :
-Afficher le code
-Télécharger le diagramme au format SVG
+Simulation 3D d'un robot aspirateur autonome évoluant dans un appartement multi-pièces meublé (34,22 m² nettoyables) comportant un escalier descendant (zone de vide). Le projet intègre des capteurs locaux, des mécanismes de sécurité anti-chute et anti-collision, cinq stratégies de nettoyage, la gestion complète de la batterie avec retour automatique à la station de recharge, ainsi qu'un protocole expérimental automatisé avec export CSV.
 
 Prérequis et installation
 
 • Moteur : Unity 6 (6000.3.x LTS) — API moderne (Rigidbody.linearVelocity, FindFirstObjectByType).
 • Installation :
-	1. Cloner le dépôt ou extraire l'archive dans un chemin court (exemple : C:\Projet12_RobotNettoyeur) afin d'éviter la limite Windows de 260 caractères.
-	2. Ouvrir Unity Hub, cliquer sur Add puis Add project from disk et sélectionner le dossier racine.
-	3. Ouvrir la scène Assets/Scenes/RobotCleanerScene.unity et lancer le mode Play.
+	1. Cloner le dépôt GitHub (ou extraire l'archive) dans un chemin court (ex. C:\Projet12_RobotNettoyeur) afin d'éviter la limite de 260 caractères de Windows.
+	2. Ouvrir Unity Hub → Add → Add project from disk et sélectionner le dossier racine du projet.
+	3. Ouvrir la scène principale : Assets/Scenes/RobotCleanerScene.unity.
 
-Guide d'utilisation et commandes
+How to Play (Guide d'utilisation)
+
+1. Appuyer sur le bouton Play dans l'éditeur Unity.
+2. Mode Manuel : Le robot démarre en mode manuel par défaut afin de tester librement les déplacements, les capteurs et la sécurité anti-chute devant l'escalier.
+3. Mode Autonome :
+	• Dans le panneau de droite (ROBOT CLEANER - STRATEGIES), choisir l'une des 5 stratégies (Random Bounce, Spiral, Wall Follow, Rows, ou Smart Cleaning A*).
+	• Cocher ou décocher Anti-Stagnation (recommandé en utilisation normale pour faciliter le changement de pièce).
+	• Cliquer sur Demarrer le nettoyage.
+4. Cycle Énergie & Station de recharge :
+	• La batterie diminue proportionnellement à la distance parcourue (1,5 %/m).
+	• Dès que la batterie passe sous 15 % (ou en cliquant sur Test Batterie (14%)), le robot interrompt le nettoyage, retourne automatiquement sur ChargingStation, se recharge à l'arrêt jusqu'à 100 %, puis reprend le nettoyage sans effacer la couverture existante.
+5. Protocole Expérimental (results.csv) :
+	• Dans la section EXPERIENCES (20 ESSAIS) du panneau droit, cliquer sur 20 essais (600s) pour exécuter automatiquement les 20 simulations officielles (4 stratégies x 5 graines x 600 s simulées à Time.timeScale = 5, avec Anti-Stagnation désactivé).
+	• Cliquer sur Ouvrir dossier CSV pour récupérer le fichier results.csv généré dans Application.persistentDataPath.
+
+Controls (Commandes)
 
 
-Contrôles clavier (Mode Manuel)
+Clavier (Mode Manuel)
 
 
 Touche	Action
-Z / Q / S / D ou Flèches
-	Déplacer et orienter le robot manuellement
+Z / Flèche Haut
+	Avancer
+S / Flèche Bas
+	Reculer
+Q / Flèche Gauche
+	Pivoter à gauche
+D / Flèche Droite
+	Pivoter à droite
 Espace
 	Arrêt immédiat du robot
 
-Contrôles clavier (Mode Manuel)Exporter vers Sheets
+Clavier (Mode Manuel)Exporter vers Sheets
 
-Panneaux d'interface en jeu
+Interface en jeu (Boutons)
 
-• Panneau haut gauche : Suivi en direct du pourcentage de couverture, des cellules nettoyées (3 422 au total), de la surface (34,22 m²) et bouton de réinitialisation.
-• Barre haut centre : Bascule entre Cam : Plafond et Cam : Drone, activation des Lasers et des effets Sonores.
-• Panneau droit : Sélection de la stratégie, activation de l'Anti-Stagnation, démarrage/arrêt, suivi de l'état, niveau de batterie et lancement des séries expérimentales.
+• Barre haut centre :
+	• Cam : Drone / Plafond : Basculer entre la vue d'ensemble plafond et la caméra drone embarquée en plongée.
+	• Lasers : ON / OFF : Afficher ou masquer les 5 faisceaux laser des capteurs.
+	• Son : ON / OFF : Activer ou couper les retours sonores (aspiration et alertes batterie).
+• Panneau haut gauche : Réinitialisation manuelle de la grille de couverture (Reinitialiser la couverture).
+• Panneau droit : Sélection de stratégie, activation Anti-Stagnation, démarrage/arrêt, bascule mode manuel, lancement des séries CSV et ouverture du dossier results.csv.
 
-Protocole expérimental et résultats (CSV)
+Known Bugs & Limitations (Bogues connus et limites)
 
-Le protocole automatisé exécute 20 essais contrôlés (4 stratégies officielles x 5 graines aléatoires 1..5 x 600 s simulées à Time.timeScale = 5, avec Anti-Stagnation désactivé afin de mesurer les performances intrinsèques de chaque algorithme).
-• Emplacement de l'export : Application.persistentDataPath/results.csv (accessible directement via le bouton Ouvrir dossier CSV dans l'interface).
-• Format : strategie,graine,couverture,temps,batterie
-
-Synthèse des performances obtenues (600 s simulées)
-
-
-Stratégie	Couverture moyenne	Écart-type	Temps moyen	Batterie finale moyenne
-WallFollow
-	12,55 %	± 1,96 %	600,00 s	50,62 %
-Rows
-	11,72 %	± 1,87 %	600,00 s	44,60 %
-Spiral
-	11,40 %	± 5,10 %	600,00 s	28,39 %
-RandomBounce
-	11,23 %	± 2,16 %	600,00 s	45,10 %
-
-Synthèse des performances obtenues (600 s simulées)Exporter vers Sheets
-
-Analyse des résultats
-
-Sans assistance Anti-Stagnation, les stratégies purement locales plafonnent autour de 11 % à 13 % de la surface totale multi-pièces en 10 minutes simulées, en raison du temps passé dans la pièce de départ. Aucun essai n'a atteint 0 % de batterie : le retour automatique sous 15 % et la recharge complète à la station ont fonctionné de manière fiable sur l'ensemble des 20 simulations.
-
-Auteurs
-
-Projet réalisé en binôme dans le cadre du module de Simulation et Intelligence Artificielle (Projet 12 — Robot Nettoyeur).
+1. Passage des portes étroites avec les stratégies purement réactives : Sans assistance Anti-Stagnation, les stratégies locales (RandomBounce, Spiral, Rows) peuvent passer un temps prolongé dans la pièce de départ avant de franchir une ouverture étroite (~0,80 m), plafonnant la couverture autour de 11 % à 13 % sur 600 s simulées (comportement attendu et analysé dans le rapport ; résolu en activant Anti-Stagnation ou en utilisant Smart Cleaning A*).
+2. Chemin d'accès long sous Windows : L'extraction d'une archive complète dans un sous-dossier profond (ex. Téléchargements) peut déclencher l'erreur Windows 0x80010135 sur les fichiers cache Unity (Library/). L'utilisation du dépôt GitHub sans dossier Library/ ou l'extraction à la racine (C:\) contourne totalement ce problème.
+3. Obstruction ponctuelle de la caméra Drone dans les angles très serrés : Bien que la caméra drone intègre un SphereCast anti-collision murale, un recul brusque du robot dans un coin étroit peut rapprocher brièvement la caméra du mur ; repasser en Cam : Plafond rétablit immédiatement une vue dégagée.
