@@ -2883,7 +2883,7 @@ MonoBehaviour:
   consumptionPerMeter: 1.5
   lowBatteryThreshold: 15
   chargeRatePerSecond: 25
-  currentBattery: 17
+  currentBattery: 16
   totalDistanceTraveled: 0
   lowBatteryTriggered: 0
 --- !u!114 &540386014
